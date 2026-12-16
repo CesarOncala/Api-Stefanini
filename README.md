@@ -1,46 +1,56 @@
-# Desafio para candidatos da Stefanini
+# API Pessoas e Cidades: desafio técnico Stefanini
 
-## 1. Estudo de caso
+Minha solução para o desafio técnico da Stefanini: um CRUD de **Pessoa** e **Cidade** em **.NET 6** com arquitetura em camadas inspirada em **DDD**, **EF Core**, **SQL Server**, migrations e Swagger.
 
-![image](https://user-images.githubusercontent.com/29407031/156945886-01367072-7991-4f13-b54a-f7be7812a393.png)
+O enunciado original está em [DESAFIO.md](DESAFIO.md).
 
-Criar o CRUD para a modelagem de pessoa e cidade;
+> 🇺🇸 English version below.
 
-## 2. Arquitetura
+## Arquitetura
 
-A API precisa ser entregue em .NET Core, podendo utilizar a nossa arquitetura de exemplo ou outra que vocês construírem, e nesse cenário a arquitetura também será validada (SOLID, Clean Code e API REST é imprescindível).
-O frontend pode ser entregue com qualquer tipo de framework/lib javascript de qualquer versão (temos preferência a Angular e Vue.js).
+```
+src/
+├── Example.API                     → Controllers, tratamento de erros (BaseController), Swagger
+├── Example.Application             → Services, Requests/Responses (DTOs) por caso de uso
+├── Example.Domain                  → Entidades (agregados Pessoa e Cidade) e regras de validação
+├── Example.Infra.Data              → DbContext, mapeamentos Fluent API, migrations
+└── Example.Infra.CrossCutting.IoC  → Registro da injeção de dependência
+```
 
-## 3. Requisitos do ambiente
+**Decisões:**
+- As entidades se criam e se alteram por métodos de fábrica (`Pessoa.Create`, `pessoa.Update`) que **validam as regras de domínio**: CPF válido, idade, cidade obrigatória e UF. Assim não existe objeto em estado inválido.
+- As exceções de domínio (`InvalidCPFException`, `InvalidIdadeException`) viram **400 Bad Request** no `BaseController`. Erros inesperados viram **500**, sempre com o mesmo formato de resposta.
+- Cada operação tem seu próprio Request/Response, então a API não expõe as entidades.
+- As migrations são aplicadas automaticamente quando a API sobe (`Database.Migrate()`).
 
-- Docker com suporte a contêiner Linux;
-- Porta 5434 do MSSQL liberada (Caso dê conflito, mudar para uma de sua escolha);
-- Visual Studio 2022 ou Visual Studio Code;
-- .NET Core 6;
+## Endpoints
 
-## 4. Entregáveis 
+| Recurso | Rotas |
+|---|---|
+| Pessoa | `POST /api/Pessoa` · `GET /api/Pessoa` · `GET /api/Pessoa/{id}` · `PUT /api/Pessoa/{id}` · `DELETE /api/Pessoa/{id}` |
+| Cidade | `POST /api/Cidade` · `GET /api/Cidade` · `GET /api/Cidade/{id}` · `PUT /api/Cidade/{id}` · `DELETE /api/Cidade/{id}` |
 
-A não entrega do obrigatório o candidato será desclassificado e todos os artefatos precisam estar em um repositório GIT público;
+## Como rodar
 
-#### 4.1. Obrigatório
+Pré-requisitos: .NET 6 SDK e SQL Server.
 
-- API .NET Core executando e com todas as API’s funcionando;
-- Swagger funcionando;
+1. Ajuste `ConnectionStrings:DefaultConnection` em `src/Example.API/appsettings.json`.
+2. Rode a API. O banco é criado pelas migrations:
 
-#### 4.2. Desejável
+```powershell
+dotnet run --project src/Example.API
+```
 
-- Migration SQL funcionando no projeto;
-- Frontend com todas as integrações e os comportamentos básicos funcionando;
-- Link acessível com o projeto publicado na Azure/AWS/GCP;
+3. Abra o Swagger em `/swagger`.
 
-## 5. Dicas
+## Tecnologias
 
-- A arquitetura de exemplo conta com um projeto docker-compose pronto e configurado para executar a aplicação, incluindo o provisionamento de uma instância MS SQL para mesma. Caso tenha dificuldades para executar o projeto com Docker, ignore o mesmo e execute o Projeto web, mudando apenas a connection string e apontando para uma instância válida do banco de dados.
+.NET 6 · ASP.NET Core Web API · EF Core · SQL Server · Swagger · Docker Compose
 
-## 6. Questionário
+---
 
-- Após a entrega do desafio, colabore com a sua opinião: https://forms.gle/jU1RCX5UsBGPieaP8
+## 🇺🇸 English
 
+My solution to a Stefanini technical challenge: a **.NET 6** CRUD API for **People** and **Cities** with a layered, **DDD-inspired** architecture (API / Application / Domain / Infra.Data / IoC), **EF Core + SQL Server**, auto-applied migrations and Swagger.
 
-
-
+Domain entities validate themselves in factory and update methods (valid CPF, age, city, state). Domain errors map to `400` and unexpected errors to `500` with a consistent response body. Set the connection string in `src/Example.API/appsettings.json` and run `dotnet run --project src/Example.API`. The original challenge statement is in [DESAFIO.md](DESAFIO.md).
