@@ -1,4 +1,4 @@
-﻿using Example.Application.CidadeService.Service;
+using Example.Application.CidadeService.Service;
 using Example.Application.ExampleService.Service;
 using Example.Application.PessoaService.Service;
 using Example.Infra.Data;
@@ -22,11 +22,9 @@ namespace Example.API.Configurations
             // Add services to the container.
 
             services.AddControllers()
-                .AddNewtonsoftJson(o=> o.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore);
+                .AddJsonOptions(o => o.JsonSerializerOptions.ReferenceHandler = System.Text.Json.Serialization.ReferenceHandler.IgnoreCycles);
 
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-            services.AddEndpointsApiExplorer();
-            services.AddSwaggerGen();
+            services.AddOpenApi();
             services.AddDbContext<ExampleContext>(o => o.
             UseSqlServer(config.GetConnectionString("DefaultConnection")));
         }

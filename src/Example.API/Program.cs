@@ -1,5 +1,4 @@
 using Example.API.Configurations;
-using Example.Application.ExampleService.Service;
 using Example.Infra.Data;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,11 +8,10 @@ ServicesMap.Services(builder.Services, builder.Configuration);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
+    app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "v1"));
 }
 
 using (var scope = app.Services.CreateScope())
@@ -27,4 +25,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-
