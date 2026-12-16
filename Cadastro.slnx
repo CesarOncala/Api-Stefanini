@@ -5,6 +5,10 @@
   <Folder Name="/src/">
     <Project Path="src/Cadastro.Infra.CrossCutting.IoC/Cadastro.Infra.CrossCutting.IoC.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cadastro.Application.Tests/Cadastro.Application.Tests.csproj" />
+    <Project Path="tests/Cadastro.Domain.Tests/Cadastro.Domain.Tests.csproj" />
+  </Folder>
   <Project Path="src/Cadastro.Api/Cadastro.Api.csproj" />
   <Project Path="src/Cadastro.Application/Cadastro.Application.csproj" />
   <Project Path="src/Cadastro.Domain/Cadastro.Domain.csproj" />
