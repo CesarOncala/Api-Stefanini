@@ -5,7 +5,6 @@ namespace Cadastro.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Produces("application/json")]
 public sealed class PessoaController(IPessoaService service) : ControllerBase
 {
     /// <summary>Lists all people with their city.</summary>

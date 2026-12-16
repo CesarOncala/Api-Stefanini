@@ -6,6 +6,7 @@
     <Project Path="src/Cadastro.Infra.CrossCutting.IoC/Cadastro.Infra.CrossCutting.IoC.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Cadastro.Api.IntegrationTests/Cadastro.Api.IntegrationTests.csproj" />
     <Project Path="tests/Cadastro.Application.Tests/Cadastro.Application.Tests.csproj" />
     <Project Path="tests/Cadastro.Domain.Tests/Cadastro.Domain.Tests.csproj" />
   </Folder>
