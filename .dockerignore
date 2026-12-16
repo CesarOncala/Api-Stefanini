@@ -3,11 +3,13 @@
 **/.env
 **/.git
 **/.gitignore
+**/.github
 **/.project
 **/.settings
 **/.toolstarget
 **/.vs
 **/.vscode
+**/.idea
 **/*.*proj.user
 **/*.dbmdl
 **/*.jfm
@@ -21,5 +23,10 @@
 **/obj
 **/secrets.dev.yaml
 **/values.dev.yaml
+**/TestResults
+coverage-report/
+docs/
+tests/
 LICENSE
 README.md
+DESAFIO.md
