@@ -1,5 +1,3 @@
-﻿using Cadastro.Application.ExampleService.Service;
-using Cadastro.Infra.CrossCutting.IoC.Settings;
 using Cadastro.Infra.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

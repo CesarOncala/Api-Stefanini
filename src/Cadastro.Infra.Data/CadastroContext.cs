@@ -15,7 +15,6 @@ namespace Cadastro.Infra.Data
     /// </summary>
     public class CadastroContext : DbContext
     {
-        public DbSet<Domain.ExampleAggregate.Example> Example { get; set; }
         public DbSet<Pessoa> Pessoa { get; set; }
         public DbSet<Cidade> Cidade { get; set; }
         public CadastroContext(DbContextOptions options) : base(options)
@@ -25,11 +24,9 @@ namespace Cadastro.Infra.Data
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
 
-            modelBuilder.ApplyConfiguration(new ExampleEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new PessoaEntityTypeConfiguration());
             modelBuilder.ApplyConfiguration(new CidadeEntityTypeConfiguration());
 
-            modelBuilder.Entity<Domain.ExampleAggregate.Example>();
             modelBuilder.Entity<Pessoa>();
             modelBuilder.Entity<Cidade>();
 
