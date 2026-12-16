@@ -42,7 +42,9 @@ public sealed class Cidade
             throw new DomainException($"O nome da cidade deve ter no máximo {NomeMaxLength} caracteres.");
         }
 
+        var normalizedUf = UnidadeFederativa.Normalize(uf);
+
         Nome = nome;
-        Uf = UnidadeFederativa.Normalize(uf);
+        Uf = normalizedUf;
     }
 }
