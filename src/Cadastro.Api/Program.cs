@@ -11,6 +11,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ApiExceptionHandler>();
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck<CadastroContext>("database");
 
 var app = builder.Build();
 
@@ -31,5 +33,6 @@ if (app.Configuration.GetValue("Database:ApplyMigrationsOnStartup", defaultValue
 }
 
 app.MapControllers();
+app.MapHealthChecks("/health");
 
 await app.RunAsync();
