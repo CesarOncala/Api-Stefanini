@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+  <Project Path="src/Cadastro.Api/Cadastro.Api.csproj" />
+  <Project Path="src/Cadastro.Application/Cadastro.Application.csproj" />
+  <Project Path="src/Cadastro.Domain/Cadastro.Domain.csproj" />
+  <Project Path="src/Cadastro.Infra.Data/Cadastro.Infra.Data.csproj" />
+</Solution>

@@ -1,13 +1,13 @@
 version: '3.4'
 
 services:
-  example.api:
-    image: ${DOCKER_REGISTRY-}exampleapi
+  cadastro.api:
+    image: ${DOCKER_REGISTRY-}cadastroapi
     depends_on:
     - sqldata
     build:
       context: .
-      dockerfile: src/Example.API/Dockerfile
+      dockerfile: src/Cadastro.Api/Dockerfile
     environment:
       DBConnection: "Data Source=sqldata,1433;Initial Catalog=master;Persist Security Info=True;User ID=sa;Password=Stefanini@123"
 
