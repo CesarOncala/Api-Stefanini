@@ -1,108 +1,51 @@
-﻿using Cadastro.Application.PessoaService.Service;
+using Cadastro.Application.Pessoas;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Cadastro.Api.Controllers
+namespace Cadastro.Api.Controllers;
+
+[ApiController]
+[Route("api/[controller]")]
+[Produces("application/json")]
+public sealed class PessoaController(IPessoaService service) : ControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class PessoaController : BaseController
+    /// <summary>Lists all people with their city.</summary>
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<PessoaResponse>>(StatusCodes.Status200OK)]
+    public Task<IReadOnlyList<PessoaResponse>> GetAll(CancellationToken cancellationToken) =>
+        service.GetAllAsync(cancellationToken);
+
+    /// <summary>Gets a person by id.</summary>
+    [HttpGet("{id:int}")]
+    [ProducesResponseType<PessoaResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<PessoaResponse> GetById(int id, CancellationToken cancellationToken) =>
+        service.GetByIdAsync(id, cancellationToken);
+
+    /// <summary>Creates a person. The CPF is validated and stored without punctuation.</summary>
+    [HttpPost]
+    [ProducesResponseType<PessoaResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PessoaResponse>> Create(CreatePessoaRequest request, CancellationToken cancellationToken)
     {
-        private readonly IPessoaService _service;
+        var pessoa = await service.CreateAsync(request, cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = pessoa.Id }, pessoa);
+    }
 
-        public PessoaController(ILogger<PessoaController> logger, IPessoaService service) : base()
-        {
-            _service = service;
-        }
+    /// <summary>Updates a person.</summary>
+    [HttpPut("{id:int}")]
+    [ProducesResponseType<PessoaResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<PessoaResponse> Update(int id, UpdatePessoaRequest request, CancellationToken cancellationToken) =>
+        service.UpdateAsync(id, request, cancellationToken);
 
-        [HttpPost]
-        public async Task<IActionResult> Post([FromBody] CreatePessoaRequest request)
-        {
-            try
-            {
-                var action = await _service.CreateAsync(request);
-                return Ok(action);
-            }
-            catch (ArgumentException ex)
-            {
-                return ArgumentExceptionHandling(ex);
-            }
-            catch (Exception ex)
-            {
-                return ExceptionHandling(ex);
-            }
-        }
-
-
-        [HttpGet]
-        public async Task<IActionResult> Get()
-        {
-            try
-            {
-                var action = await _service.GetAllAsync();
-                return Ok(action);
-            }
-            catch (Exception ex)
-            {
-                return ExceptionHandling(ex);
-            }
-        }
-
-        [HttpGet("{id}")]
-        public async Task<IActionResult> Get(int id)
-        {
-            try
-            {
-                var action = await _service.GetByIdAsync(id);
-                return Ok(action);
-            }
-            catch (ArgumentException ex)
-            {
-                return ArgumentExceptionHandling(ex);
-            }
-            catch (Exception ex)
-            {
-                return ExceptionHandling(ex);
-            }
-        }
-
-
-
-        [HttpPut("{id}")]
-        public async Task<IActionResult> Put(int id, [FromBody] UpdatePessoaRequest request)
-        {
-            try
-            {
-                var action = await _service.UpdateAsync(id, request);
-                return Ok(action);
-            }
-            catch (ArgumentException ex)
-            {
-                return ArgumentExceptionHandling(ex);
-            }
-            catch (Exception ex)
-            {
-                return ExceptionHandling(ex);
-            }
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> Delete(int id)
-        {
-            try
-            {
-                var action = await _service.DeleteAsync(id);
-                return Ok(action);
-            }
-            catch (ArgumentException ex)
-            {
-                return ArgumentExceptionHandling(ex);
-            }
-            catch (Exception ex)
-            {
-                return ExceptionHandling(ex);
-            }
-        }
-
-
+    /// <summary>Deletes a person.</summary>
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        await service.DeleteAsync(id, cancellationToken);
+        return NoContent();
     }
 }

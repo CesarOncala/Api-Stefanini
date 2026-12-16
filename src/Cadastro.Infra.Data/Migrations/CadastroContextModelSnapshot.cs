@@ -34,10 +34,11 @@ namespace Cadastro.Infra.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 
-                    b.Property<string>("UF")
+                    b.Property<string>("Uf")
                         .IsRequired()
                         .HasMaxLength(2)
-                        .HasColumnType("nvarchar(2)");
+                        .HasColumnType("nvarchar(2)")
+                        .HasColumnName("UF");
 
                     b.HasKey("Id");
 
@@ -52,13 +53,15 @@ namespace Cadastro.Infra.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("CPF")
+                    b.Property<int>("CidadeId")
+                        .HasColumnType("int")
+                        .HasColumnName("Id_Cidade");
+
+                    b.Property<string>("Cpf")
                         .IsRequired()
                         .HasMaxLength(11)
-                        .HasColumnType("nvarchar(11)");
-
-                    b.Property<int>("Id_Cidade")
-                        .HasColumnType("int");
+                        .HasColumnType("nvarchar(11)")
+                        .HasColumnName("CPF");
 
                     b.Property<int>("Idade")
                         .HasColumnType("int");
@@ -70,7 +73,7 @@ namespace Cadastro.Infra.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("Id_Cidade");
+                    b.HasIndex("CidadeId");
 
                     b.ToTable("Pessoa", "dbo");
                 });
@@ -79,7 +82,7 @@ namespace Cadastro.Infra.Data.Migrations
                 {
                     b.HasOne("Cadastro.Domain.CidadeAggregate.Cidade", "Cidade")
                         .WithMany("Pessoas")
-                        .HasForeignKey("Id_Cidade")
+                        .HasForeignKey("CidadeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 

@@ -1,38 +1,48 @@
-﻿using Cadastro.Domain.PessoaAggregate;
+using Cadastro.Domain.Common;
+using Cadastro.Domain.PessoaAggregate;
 
-namespace Cadastro.Domain.CidadeAggregate
+namespace Cadastro.Domain.CidadeAggregate;
+
+public sealed class Cidade
 {
-    public class Cidade
+    public const int NomeMaxLength = 200;
+
+    private readonly List<Pessoa> _pessoas = [];
+
+    // Required by EF Core.
+    private Cidade()
     {
-        public int Id { get; set; }
-        public string Nome { get; set; }
-        public string UF { get; set; }
+    }
 
-        public ICollection<Pessoa> Pessoas { get; set; }
+    public int Id { get; private set; }
 
+    public string Nome { get; private set; } = string.Empty;
 
-        public static Cidade Create(string Nome, string UF)
+    public string Uf { get; private set; } = string.Empty;
+
+    public IReadOnlyCollection<Pessoa> Pessoas => _pessoas.AsReadOnly();
+
+    public static Cidade Create(string nome, string uf)
+    {
+        var cidade = new Cidade();
+        cidade.Update(nome, uf);
+        return cidade;
+    }
+
+    public void Update(string nome, string uf)
+    {
+        if (string.IsNullOrWhiteSpace(nome))
         {
-            Validate(Nome, UF);
-
-            return new Cidade { Nome = Nome, UF = UF };
+            throw new DomainException("O nome da cidade é obrigatório.");
         }
 
-        public void Update(string Nome, string UF)
+        nome = nome.Trim();
+        if (nome.Length > NomeMaxLength)
         {
-            Validate(Nome, UF);
-
-            this.Nome = Nome;
-            this.UF = UF;
+            throw new DomainException($"O nome da cidade deve ter no máximo {NomeMaxLength} caracteres.");
         }
 
-        static void Validate(string Nome, string UF)
-        {
-            if (string.IsNullOrWhiteSpace(Nome))
-                throw new ArgumentNullException(nameof(Nome));
-            if (string.IsNullOrWhiteSpace(UF))
-                throw new ArgumentNullException(nameof(UF));
-        }
-
+        Nome = nome;
+        Uf = UnidadeFederativa.Normalize(uf);
     }
 }

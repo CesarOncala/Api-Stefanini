@@ -1,11 +1,21 @@
-﻿using System;
+using Cadastro.Domain.Common;
 
-namespace Cadastro.Domain.PessoaAggregate
+namespace Cadastro.Domain.PessoaAggregate;
+
+public sealed class InvalidIdadeException : DomainException
 {
-    public class InvalidIdadeException : ArgumentException
+    public InvalidIdadeException()
+        : base("A idade deve ser maior que zero.")
     {
-        public InvalidIdadeException(): base("Invalid Idade, must be greather than zero.")
-        {
-        }
+    }
+
+    public InvalidIdadeException(string message)
+        : base(message)
+    {
+    }
+
+    public InvalidIdadeException(string message, Exception innerException)
+        : base(message, innerException)
+    {
     }
 }

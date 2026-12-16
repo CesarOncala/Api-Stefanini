@@ -1,67 +1,71 @@
-﻿using Cadastro.Domain.CidadeAggregate;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+using Cadastro.Domain.CidadeAggregate;
+using Cadastro.Domain.Common;
 
-namespace Cadastro.Domain.PessoaAggregate
+namespace Cadastro.Domain.PessoaAggregate;
+
+public sealed class Pessoa
 {
-    public class Pessoa
+    public const int NomeMaxLength = 300;
+
+    // Required by EF Core.
+    private Pessoa()
     {
-        public int Id { get; set; }
-        public string Nome { get; set; }
+    }
 
-        [MinLength(11), MaxLength(11)] // Fiz usando DataAnnotation pois o fluentAPI não disponibiliza minLenght
-        public string CPF { get; set; }
+    public int Id { get; private set; }
 
-        public int Idade { get; set; }
-        public int Id_Cidade { get; set; }
+    public string Nome { get; private set; } = string.Empty;
 
-        public virtual Cidade Cidade { get; set; }
+    /// <summary>CPF stored as 11 digits, without punctuation.</summary>
+    public string Cpf { get; private set; } = string.Empty;
 
+    public int Idade { get; private set; }
 
+    public int CidadeId { get; private set; }
 
-        public static Pessoa Create(string Nome, string CPF, int Idade, int IdCidade)
+    public Cidade Cidade { get; private set; } = null!;
+
+    /// <param name="cidade">The city the person lives in; <see langword="null"/> when it was not found.</param>
+    public static Pessoa Create(string nome, string cpf, int idade, Cidade? cidade)
+    {
+        var pessoa = new Pessoa();
+        pessoa.Update(nome, cpf, idade, cidade);
+        return pessoa;
+    }
+
+    /// <param name="cidade">The city the person lives in; <see langword="null"/> when it was not found.</param>
+    public void Update(string nome, string cpf, int idade, Cidade? cidade)
+    {
+        if (string.IsNullOrWhiteSpace(nome))
         {
-            Validate(Nome, CPF, Idade, IdCidade);
-
-            return new Pessoa
-            {
-                CPF = CPF,
-                Idade = Idade,
-                Id_Cidade = IdCidade,
-                Nome = Nome
-            };
+            throw new DomainException("O nome da pessoa é obrigatório.");
         }
 
-        public void Update(string Nome, string CPF, int Idade, int IdCidade)
+        nome = nome.Trim();
+        if (nome.Length > NomeMaxLength)
         {
-            Validate(Nome, CPF, Idade, IdCidade);
-         
-            this.CPF = CPF;
-            this.Nome = Nome;
-            this.Idade = Idade;
-            this.Id_Cidade = IdCidade;
+            throw new DomainException($"O nome da pessoa deve ter no máximo {NomeMaxLength} caracteres.");
         }
 
-     
-
-
-        static void Validate(string Nome, string CPF, int Idade, int IdCidade)
+        if (!CpfValidator.IsValid(cpf))
         {
-            if (string.IsNullOrWhiteSpace(Nome))
-                throw new ArgumentNullException(nameof(Nome));
-
-            if (string.IsNullOrWhiteSpace(CPF))
-                throw new ArgumentNullException(nameof(CPF));
-
-            if (!Utils.IsCpf(CPF))
-                throw new InvalidCPFException();
-
-            if (Idade == 0)
-                throw new InvalidIdadeException();
-            if (IdCidade == 0)
-                throw new ArgumentException(nameof(IdCidade));
+            throw new InvalidCpfException();
         }
 
+        if (idade <= 0)
+        {
+            throw new InvalidIdadeException();
+        }
 
+        if (cidade is null)
+        {
+            throw new DomainException("A cidade informada não existe.");
+        }
+
+        Nome = nome;
+        Cpf = CpfValidator.Normalize(cpf);
+        Idade = idade;
+        Cidade = cidade;
+        CidadeId = cidade.Id;
     }
 }

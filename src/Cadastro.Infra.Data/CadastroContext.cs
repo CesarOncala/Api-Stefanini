@@ -1,35 +1,18 @@
-﻿using Cadastro.Domain;
 using Cadastro.Domain.CidadeAggregate;
+using Cadastro.Domain.Common;
 using Cadastro.Domain.PessoaAggregate;
-using Cadastro.Infra.Data.Configurations;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Cadastro.Infra.Data
+namespace Cadastro.Infra.Data;
+
+public sealed class CadastroContext(DbContextOptions<CadastroContext> options) : DbContext(options), IUnitOfWork
 {
-    /// <summary>
-    /// Referência de artigo para conseguir criar modelos de configuração
-    /// https://docs.microsoft.com/pt-br/dotnet/architecture/microservices/microservice-ddd-cqrs-patterns/infrastructure-persistence-layer-implementation-entity-framework-core
-    /// Rererência de artigo para conseguir criar migration a partir de dominios
-    /// https://docs.microsoft.com/en-us/ef/core/managing-schemas/migrations/managing?tabs=dotnet-core-cli
-    /// </summary>
-    public class CadastroContext : DbContext
+    public DbSet<Pessoa> Pessoas => Set<Pessoa>();
+
+    public DbSet<Cidade> Cidades => Set<Cidade>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        public DbSet<Pessoa> Pessoa { get; set; }
-        public DbSet<Cidade> Cidade { get; set; }
-        public CadastroContext(DbContextOptions options) : base(options)
-        {
-        }
-
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-
-            modelBuilder.ApplyConfiguration(new PessoaEntityTypeConfiguration());
-            modelBuilder.ApplyConfiguration(new CidadeEntityTypeConfiguration());
-
-            modelBuilder.Entity<Pessoa>();
-            modelBuilder.Entity<Cidade>();
-
-        }
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(CadastroContext).Assembly);
     }
 }

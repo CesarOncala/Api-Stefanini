@@ -1,31 +1,28 @@
-﻿using Cadastro.Domain.CidadeAggregate;
+using Cadastro.Domain.CidadeAggregate;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace Cadastro.Infra.Data.Configurations
+namespace Cadastro.Infra.Data.Configurations;
+
+internal sealed class CidadeEntityTypeConfiguration : IEntityTypeConfiguration<Cidade>
 {
-    internal class CidadeEntityTypeConfiguration : IEntityTypeConfiguration<Cidade>
+    public void Configure(EntityTypeBuilder<Cidade> builder)
     {
-        public void Configure(EntityTypeBuilder<Cidade> orderConfiguration)
-        {
-            orderConfiguration.ToTable("Cidade", "dbo");
+        builder.ToTable("Cidade", "dbo");
 
-            orderConfiguration.HasKey(o => o.Id);
-            orderConfiguration.Property(o => o.Id).UseIdentityColumn();
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Id).UseIdentityColumn();
 
-            orderConfiguration.Property(o => o.Nome)
-                .IsRequired()
-                .HasMaxLength(200);
+        builder.Property(c => c.Nome)
+            .IsRequired()
+            .HasMaxLength(Cidade.NomeMaxLength);
 
-            orderConfiguration.Property(o => o.UF)
-                .IsRequired()
-                .HasMaxLength(2);
+        builder.Property(c => c.Uf)
+            .HasColumnName("UF")
+            .IsRequired()
+            .HasMaxLength(2);
 
-        }
+        builder.Navigation(c => c.Pessoas)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }
