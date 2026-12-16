@@ -1,21 +1,47 @@
-version: '3.4'
+# Runs the API and a SQL Server instance.
+#   cp .env.example .env   # then set a strong MSSQL_SA_PASSWORD
+#   docker compose up --build
+# Swagger UI: http://localhost:8080/swagger  ·  Health: http://localhost:8080/health
+name: cadastro
 
 services:
-  cadastro.api:
-    image: ${DOCKER_REGISTRY-}cadastroapi
-    depends_on:
-    - sqldata
+  api:
     build:
       context: .
       dockerfile: src/Cadastro.Api/Dockerfile
+    image: cadastro-api
     environment:
-      DBConnection: "Data Source=sqldata,1433;Initial Catalog=master;Persist Security Info=True;User ID=sa;Password=Stefanini@123"
-
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__DefaultConnection: "Server=sqldata,1433;Database=Cadastro;User Id=sa;Password=${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env};TrustServerCertificate=True"
+    ports:
+      - "8080:8080"
+    depends_on:
+      sqldata:
+        condition: service_healthy
+    healthcheck:
+      # The ASP.NET runtime image has no curl/wget, so query /health through bash's /dev/tcp.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q Healthy <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   sqldata:
-    image: mcr.microsoft.com/mssql/server:2017-latest
+    image: mcr.microsoft.com/mssql/server:2022-latest
     environment:
-      - SA_PASSWORD=Stefanini@123
-      - ACCEPT_EULA=Y
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
     ports:
+      # Port required by the original challenge (DESAFIO.md).
       - "5434:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q 'SELECT 1' > /dev/null"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+volumes:
+  sqldata:
